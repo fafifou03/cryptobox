@@ -1,25 +1,25 @@
-# CryptoBox — Transfert de fichiers chiffré
+# CryptoBox — Encrypted file sharing
 
-CryptoBox est une application web permettant de chiffrer un fichier, de générer un lien temporaire et de le partager avec ou sans mot de passe.
+CryptoBox is a web app that encrypts a file and generates a temporary link for sharing it, with optional password protection.
 
-## Fonctionnalités
+## Features
 
-- Upload de fichier depuis une interface React
-- Chiffrement AES-256-GCM côté backend
-- Mode lien unique, utilisable une seule fois
-- Mode lien + mot de passe, avec clé dérivée par PBKDF2
-- Expiration automatique des liens après 24 h
-- Téléchargement sécurisé avec gestion des erreurs
-- Journalisation des événements importants
-- Page admin protégée par mot de passe
-- Page Projet expliquant le fonctionnement et les choix techniques
+- File uploads through a React interface
+- Server-side AES-256-GCM encryption
+- Single-use download links
+- Password-protected links with PBKDF2 key derivation
+- Automatic link expiration after 24 hours
+- Secure downloads with error handling
+- Event logging
+- A password-protected admin page
+- A project page explaining how the app works and why we chose these technologies
 
-## Stack
+## Technology stack
 
-- Frontend : React JavaScript, Vite, lucide-react
-- Backend : Python, FastAPI, SQLAlchemy
-- Base de données : SQLite
-- Cryptographie : `cryptography`
+- Frontend: React (JavaScript), Vite, lucide-react
+- Backend: Python, FastAPI, SQLAlchemy
+- Database: SQLite
+- Cryptography library: `cryptography`
 
 ## Architecture
 
@@ -51,14 +51,14 @@ cryptobox/
 
 ## Installation
 
-Clonez le projet :
+Clone the repository:
 
 ```bash
 git clone https://github.com/fafifou03/cryptobox.git
 cd cryptobox
 ```
 
-## Lancer le backend
+## Run the backend
 
 ### Windows
 
@@ -84,17 +84,17 @@ cp .env.example .env
 python -m uvicorn app.main:app --reload
 ```
 
-API : `http://localhost:8000`
+API: `http://localhost:8000`
 
-Test rapide :
+For a quick health check, open:
 
 ```text
 http://localhost:8000/api/health
 ```
 
-## Lancer le frontend
+## Run the frontend
 
-Dans un deuxième terminal, depuis la racine du projet :
+Open a second terminal at the project root and run:
 
 ```bash
 cd frontend
@@ -103,7 +103,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Sur Windows avec `cmd`, utilisez plutôt :
+On Windows with Command Prompt, run:
 
 ```cmd
 cd frontend
@@ -112,18 +112,18 @@ copy .env.example .env
 npm run dev
 ```
 
-Interface : `http://localhost:5173`
+Web interface: `http://localhost:5173`
 
-Navigation :
+The navigation includes:
 
-- Accueil
-- Envoyer
-- Projet
+- Home (Accueil)
+- Send (Envoyer)
+- Project (Projet)
 - Admin
 
-## Variables d'environnement
+## Environment variables
 
-Backend, dans `backend/.env` :
+Backend settings in `backend/.env`:
 
 ```env
 DATABASE_URL=sqlite:///./cryptobox.db
@@ -135,34 +135,34 @@ TOKEN_EXPIRATION_HOURS=24
 STORAGE_DIR=storage
 ```
 
-Frontend, dans `frontend/.env` :
+Frontend settings in `frontend/.env`:
 
 ```env
 VITE_API_URL=http://localhost:8000/api
 ```
 
-Les fichiers `.env` réels ne doivent pas être versionnés.
+Keep actual `.env` files out of version control.
 
-## SQLite et persistance
+## SQLite and storage
 
-Au démarrage, FastAPI initialise automatiquement SQLite et crée les tables `files` et `logs` si elles n'existent pas.
+On startup, FastAPI initializes SQLite and creates the `files` and `logs` tables if needed.
 
-- `files` contient les métadonnées des fichiers : token, nom original, nom stocké, mode, nonce, salt, clé serveur si nécessaire, expiration, compteur de téléchargements.
-- `logs` contient les événements : upload, téléchargement, erreurs, connexions admin.
-- Le fichier SQLite est créé depuis `DATABASE_URL`.
-- Les fichiers chiffrés sont stockés dans `backend/storage`.
-- Les liens expirés sont rendus indisponibles.
-- Les fichiers expirés ou utilisés en mode lien unique sont supprimés du stockage.
+- `files` stores the token, original filename, stored filename, mode, nonce, salt, server key when needed, expiration time, and download count.
+- `logs` records uploads, downloads, errors, and admin sign-ins.
+- The app creates the SQLite database at the location specified by `DATABASE_URL`.
+- Encrypted files are stored in `backend/storage`.
+- Links stop working when they expire.
+- Files are removed from storage when they expire or after a single-use download.
 
-## Fonctionnement crypto
+## How encryption works
 
-- Mode lien unique : une clé aléatoire serveur chiffre le fichier avec AES-256-GCM. Le lien expire et ne peut servir qu'une fois.
-- Mode mot de passe : la clé est dérivée du mot de passe avec PBKDF2-HMAC-SHA256 et un salt aléatoire. Le mot de passe et la clé dérivée ne sont pas stockés.
-- Un nonce aléatoire est généré pour chaque chiffrement.
+- **Single-use links.** The server generates a random key and encrypts the file with AES-256-GCM. The link expires and can be used only once.
+- **Password-protected links.** The app derives a key from the password using PBKDF2-HMAC-SHA256 and a random salt. Neither the password nor the derived key is stored.
+- Each encryption operation uses a new random nonce.
 
-## Tests backend
+## Backend tests
 
-Depuis la racine du projet :
+From the project root, run:
 
 ```powershell
 cd backend
@@ -170,18 +170,18 @@ cd backend
 pytest
 ```
 
-Les tests couvrent :
+The tests cover:
 
-- création des tables SQLite
-- upload en mode lien unique
-- upload en mode mot de passe
-- téléchargement sans body JSON pour le mode lien unique
-- téléchargement avec bon mot de passe
-- échec avec mauvais mot de passe
-- échec lien expiré
-- échec lien déjà utilisé
-- consultation des logs admin
+- Creating the SQLite tables
+- Uploading a file in single-use mode
+- Uploading a password-protected file
+- Downloading via a single-use link without a JSON request body
+- Downloading with the correct password
+- Rejecting an incorrect password
+- Rejecting an expired link
+- Rejecting a link that has already been used
+- Viewing admin logs
 
-## Notes de sécurité
+## Security notes
 
-CryptoBox est un projet pédagogique et portfolio. Il illustre des notions de chiffrement, de persistance SQLite, de logs et de flux full-stack. Pour un usage production, un audit de sécurité complet serait nécessaire.
+I built CryptoBox as a learning and portfolio project to explore encryption, SQLite persistence, logging, and full-stack file transfers. Production use would require a full security audit.

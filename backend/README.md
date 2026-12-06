@@ -1,6 +1,6 @@
-# Backend CryptoBox
+# CryptoBox backend
 
-API FastAPI de CryptoBox. Le README principal à la racine détaille l'installation complète du projet.
+CryptoBox’s FastAPI backend. The main README at the repository root covers installation for the whole project.
 
 ```bash
 python -m venv .venv
